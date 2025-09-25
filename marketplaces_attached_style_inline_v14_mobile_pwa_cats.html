@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="marketplaces.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Annuaire des Marketplaces — Tunisie (v11)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root{
+      --bg-grad: linear-gradient(135deg,#0f172a 0%,#1e40af 60%,#2563eb 100%);
+      --card: rgba(255,255,255,.95);
+      --primary:#2563eb;
+      --primary-600:#1d4ed8;
+      --danger:#b91c1c;
+      --text:#111827;
+      --text-invert:#ffffff;
+      --radius:12px;
+      --shadow:0 8px 24px rgba(2,6,23,.18);
+    }
+
+    html, body { height: 100%; }
+    body { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(6px); }
+    .btn:hover { background: var(--primary-600); transform: translateY(-1px); box-shadow: 0 10px 20px rgba(0,0,0,.15); }
+
+  </style>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: var(--bg-grad);
+      color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      text-align: center; margin-bottom: 16px; padding: 18px 22px;
+      background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); position: relative;
+    }
+    h1 { font-size: clamp(1.6rem,2.5vw,2.2rem); margin-bottom: 0; color: var(--primary); letter-spacing:.2px }
+    .actions { position: absolute; right: 20px; top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      background: var(--primary); color: var(--text-invert); border: none; padding: 9px 13px;
+      font-size: .94rem; border-radius: 8px; cursor: pointer; transition: all .25s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,.2); display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn:hover { background: var(--primary-600); transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+    /* Layout */
+    .layout { display:grid; grid-template-columns: 240px 1fr; gap: 16px; }
+    @media (max-width: 900px){ .layout { grid-template-columns: 1fr } }
+    /* Sidebar categories */
+    .sidebar {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .side-title { color:#1e5799; font-weight:800; margin-bottom:8px }
+    .cat-list { list-style:none; display:flex; flex-direction:column; gap:6px }
+    .cat-item{
+      background: linear-gradient(to bottom, #3498db, #2980b9);
+      color:#fff; padding:10px 12px; border-radius:8px; cursor:pointer; font-weight:700;
+      box-shadow: 0 3px 6px rgba(0,0,0,.2);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .cat-item:hover, .cat-item.active { background: linear-gradient(to bottom, #2980b9, #1c6ea4) }
+    /* Content */
+    .content { display:flex; flex-direction:column; gap:12px }
+    .panel {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .panel h3 { color:#1e5799; margin-bottom:10px }
+    .manager { display:none }
+    .manager .form-grid { display:grid; gap:10px; grid-template-columns: 1fr 1fr 140px 160px; align-items:end }
+    .manager .col { display:flex; flex-direction:column; gap:6px }
+    label { font-weight:700; font-size:.92rem; color:#1e5799 }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 2px solid #1e5799;
+      background:#fff; outline:none;
+    }
+    .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px }
+    #searchMain {
+      flex:1; min-width:240px; padding: 10px 12px; border-radius: 30px; border: 2px solid #1e5799; outline:none;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .vendor-btn {
+      background: linear-gradient(to bottom, #3498db, #2980b9);
+      color: var(--text-invert); border: none; padding: 18px 15px; font-size: 1.06rem;
+      border-radius: 8px; cursor: pointer; transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-decoration: none; display: block;
+    }
+    .vendor-btn:hover {
+      background: linear-gradient(to bottom, #2980b9, #1c6ea4);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+    }
+    .vendor-btn:active { transform: translateY(1px); }
+    .no-results { text-align: center; color: var(--text-invert); font-size: 1.05rem; margin: 6px 0 12px; display: none; }
+    footer { text-align: center; margin-top: 10px; padding: 10px; color: var(--text-invert); opacity: .9 }
+    /* Row for category change */
+    .row { display:grid; gap:10px; grid-template-columns: 1fr 1fr 200px; align-items:end }
+    @media (max-width: 900px){ .manager .form-grid, .row { grid-template-columns: 1fr } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Annuaire des Marketplaces — Tunisie</h1>
+      <div class="actions">
+        <button id="toggleManager" class="btn" type="button" title="Afficher / masquer la gestion">
+          <i class="fa-solid fa-sliders"></i> Display
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Sidebar categories -->
+      <aside class="sidebar">
+        <div class="side-title">Catégories</div>
+        <ul id="catList" class="cat-list"></ul>
+      </aside>
+
+      <!-- Main content -->
+      <section class="content">
+        <!-- Manager (inline, toggled by Display) -->
+        <div id="manager" class="panel manager">
+          <h3>Gérer la liste</h3>
+          <div class="toolbar">
+            <input id="searchMain" placeholder="🔎 Rechercher par nom..." />
+          </div>
+
+          <div class="form-grid">
+            <div class="col">
+              <label for="name">Nom</label>
+              <input id="name" placeholder="Ex. Vendi.tn" list="names" />
+              <datalist id="names"></datalist>
+            </div>
+            <div class="col">
+              <label for="url">URL</label>
+              <input id="url" placeholder="https://exemple.tn" />
+            </div>
+            <button id="save" class="btn" type="button"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+            <button id="del" class="btn" type="button" style="background: var(--danger)"><i class="fa-solid fa-trash"></i> Supprimer par nom</button>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid rgba(0,0,0,.1)">
+
+          <div class="row">
+            <div class="col">
+              <label for="nameCat">Nom (à reclasser)</label>
+              <input id="nameCat" placeholder="Choisir un nom" list="names" />
+            </div>
+            <div class="col">
+              <label for="newTag">Nouvelle catégorie</label>
+              <select id="newTag"></select>
+            </div>
+            <button id="applyTag" class="btn" type="button"><i class="fa-solid fa-tags"></i> Changer catégorie</button>
+          </div>
+        
+          <hr style="margin:14px 0;border:none;border-top:1px solid rgba(0,0,0,.1)">
+          <h3>Catégories</h3>
+          <div class="row">
+            <div class="col">
+              <label for="catNameNew">Ajouter une catégorie</label>
+              <input id="catNameNew" placeholder="Ex. Électroménager" />
+            </div>
+            <div class="col">
+              <label>&nbsp;</label>
+              <button id="catAddBtn" class="btn" type="button"><i class="fa-solid fa-plus"></i> Ajouter catégorie</button>
+            </div>
+            <div class="col"></div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <label for="catDelSelect">Supprimer une catégorie</label>
+              <select id="catDelSelect"></select>
+            </div>
+            <div class="col">
+              <label for="catReassign">Reclasser vers</label>
+              <select id="catReassign"></select>
+            </div>
+            <button id="catDelBtn" class="btn" type="button" style="background:var(--danger)">
+              <i class="fa-solid fa-trash"></i> Supprimer catégorie
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Grid -->
+        <div id="grid" class="grid" aria-live="polite"></div>
+        <div id="noResults" class="no-results">Aucun résultat.</div>
+      </section>
+    </div>
+
+    <footer>© 2025 | Liste locale enregistrée dans votre navigateur</footer>
+  </div>
+
+  <script>
+    // --- Helpers ---
+    function toast(msg){
+      const t = document.getElementById('toast');
+      if(!t) return toast(msg);
+      t.innerHTML = `<div style="background:#111827;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);margin-top:8px;max-width:340px">${(msg||"").replace(/</g,'&lt;')}</div>`;
+      t.style.display='block';
+      clearTimeout(toast._tt);
+      toast._tt = setTimeout(()=> t.style.display='none', 2200);
+    }
+    function debounce(fn, ms){ let id; return (...a)=>{ clearTimeout(id); id=setTimeout(()=>fn.apply(null,a), ms); }; }
+
+    // --- Données initiales (seulement les 40 d'origine) ---
+    const defaults = [
+      {name:"Mytek", url:"https://www.mytek.tn", tag:"Électronique"},
+      {name:"Tunisianet", url:"https://www.tunisianet.com.tn", tag:"Électronique"},
+      {name:"Spacenet", url:"https://www.spacenet.tn", tag:"Électronique"},
+      {name:"Wamia", url:"https://www.wamia.tn", tag:"Marketplace"},
+      {name:"Jumia", url:"https://www.jumia.com.tn", tag:"Marketplace"},
+      {name:"TDiscount", url:"https://tdiscount.tn", tag:"Marketplace"},
+      {name:"Decathlon", url:"https://www.decathlon.tn", tag:"Sport / Mode"},
+      {name:"Zen", url:"https://zen.com.tn", tag:"Mode"},
+      {name:"Peak", url:"https://peak.com.tn", tag:"Mode"},
+      {name:"Pharmashop", url:"https://www.pharmashop.tn", tag:"Cosmétiques"},
+      {name:"Ma Para", url:"https://www.mapara.tn", tag:"Cosmétiques"},
+      {name:"Tunisie Para", url:"https://www.tunisiepara.com", tag:"Cosmétiques"},
+      {name:"Parashop", url:"https://www.parashop.tn", tag:"Cosmétiques"},
+      {name:"Dabchy", url:"https://www.dabchy.com", tag:"Mode / Seconde main"},
+      {name:"Tayara", url:"https://www.tayara.tn", tag:"Petites annonces"},
+      {name:"Afariat", url:"https://www.afariat.com", tag:"Petites annonces"},
+      {name:"Rahba Online", url:"https://rahba.online", tag:"Petites annonces"},
+      {name:"Tunplan", url:"https://www.tunplan.com", tag:"Petites annonces"},
+      {name:"Limmobilier.tn", url:"https://www.limmobilier.tn", tag:"Immobilier"},
+      {name:"Samsung Tunisie", url:"https://www.samsungtunisie.tn", tag:"Électronique"},
+      {name:"Carrefour Tunisie", url:"https://www.carrefour.tn", tag:"Hypermarché"},
+      {name:"Monoprix", url:"https://www.monoprix.tn", tag:"Supermarché"},
+      {name:"Géant Tunisie", url:"https://www.geant.tn", tag:"Hypermarché"},
+      {name:"City Sport", url:"https://www.citysport.tn", tag:"Sport / Mode"},
+      {name:"Baya", url:"https://www.baya.tn", tag:"Cosmétiques"},
+      {name:"Founa", url:"https://www.founa.tn", tag:"Maison / Gadget"},
+      {name:"Scoop", url:"https://www.scoop.com.tn", tag:"Électronique"},
+      {name:"Electro.tn", url:"https://www.electro.tn", tag:"Électronique"},
+      {name:"Electrostore", url:"https://www.electrostore.tn", tag:"Électronique"},
+      {name:"Citymall", url:"https://www.citymall.tn", tag:"Mode / Lifestyle"},
+      {name:"ZARA Tunisie", url:"https://www.zara.com/tn/", tag:"Mode"},
+      {name:"LC Waikiki TN", url:"https://www.lcwaikiki.com/tn", tag:"Mode"},
+      {name:"Parfum.tn", url:"https://www.parfum.tn", tag:"Parfums / Beauté"},
+      {name:"Topnet Boutique", url:"https://www.topnet.tn/boutique", tag:"Services / Matériel"},
+      {name:"Orange Tunisie", url:"https://www.orange.tn", tag:"Télécom / Boutique"},
+      {name:"Ooredoo Tunisie", url:"https://www.ooredoo.tn", tag:"Télécom / Boutique"},
+      {name:"Tunisie Telecom", url:"https://www.tunisietelecom.tn", tag:"Télécom / Boutique"},
+      {name:"MTC", url:"https://www.mtc.com.tn", tag:"Électronique"},
+      {name:"SBS Informatique", url:"https://www.sbsinformatique.com.tn", tag:"Électronique"},
+      {name:"Electro One", url:"https://www.electro-one.tn", tag:"Électronique"}
+    ];
+
+    // --- Stockage ---
+    const LS_CUSTOM = "mk_attached_v11_custom";
+    const LS_HIDDEN = "mk_attached_v11_hidden";
+    const LS_CATS = "mk_attached_v11_cats";
+    
+    function loadCats(){ if(!hasLocal) return []; try{ return JSON.parse(localStorage.getItem(LS_CATS)||"[]"); }catch(e){ return []; } }
+    function saveCats(arr){ if(!hasLocal) return; localStorage.setItem(LS_CATS, JSON.stringify(Array.from(new Set((arr||[]).filter(Boolean))))); }
+
+    const hasLocal = (()=>{ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }catch(e){ return false; } })();
+
+    const $ = (s)=>document.querySelector(s);
+    const norm = s => (s||"").normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+
+    function loadCustom(){ if(!hasLocal) return []; try{ return JSON.parse(localStorage.getItem(LS_CUSTOM)||"[]"); }catch(e){ return []; } }
+    function saveCustom(list){ if(!hasLocal) return; localStorage.setItem(LS_CUSTOM, JSON.stringify(list)); }
+    function loadHidden(){ if(!hasLocal) return []; try{ return JSON.parse(localStorage.getItem(LS_HIDDEN)||"[]"); }catch(e){ return []; } }
+    function saveHidden(list){ if(!hasLocal) return; localStorage.setItem(LS_HIDDEN, JSON.stringify(list)); }
+
+    function normalizeUrl(u){
+      if(!u) return "";
+      let s = (""+u).trim();
+      if(!/^https?:\/\//i.test(s)) s = "https://" + s;
+      try{
+        const url = new URL(s);
+        if(!/^www\./i.test(url.hostname) && url.hostname.split('.').length >= 2){
+          url.hostname = "www." + url.hostname;
+        }
+        return url.href;
+      }catch(e){ return s; }
+    }
+
+    function mergedList(){
+      const hidden = new Set(loadHidden().map(norm));
+      const byKey = new Map();
+      defaults.forEach(d=>{
+        const k=norm(d.name);
+        if(!hidden.has(k)) byKey.set(k, {...d, url: normalizeUrl(d.url), tag: d.tag || "Autres"});
+      });
+      loadCustom().forEach(c=>{
+        const k=norm(c.name);
+        if(!hidden.has(k)) byKey.set(k, {...c, url: normalizeUrl(c.url), tag: c.tag || "Autres"});
+      });
+      return [...byKey.values()];
+    }
+
+    
+    function uniqueTags(list){
+      const fromItems = new Set(list.map(x=> (x.tag || "Autres")));
+      const stored = new Set(loadCats());
+      const all = new Set(["Tous", ...fromItems, ...stored]);
+      all.add("Autres");
+      return Array.from(all);
+    }
+
+
+    function renderCats(tags){
+      const ul = document.getElementById('catList');
+      ul.innerHTML = "";
+      tags.forEach(tag => {
+        const li = document.createElement('li');
+        li.className = "cat-item" + (state.tag === tag ? " active" : "");
+        li.textContent = tag;
+        li.addEventListener('click', ()=>{ state.tag = tag; refresh(document.getElementById('searchMain').value); });
+        ul.appendChild(li);
+      });
+    }
+
+    function renderGrid(list){
+      const grid = document.getElementById("grid"); grid.innerHTML = "";
+      let has = false;
+      list.forEach(it=>{
+        const a = document.createElement("a");
+        a.href = it.url; a.target="_blank"; a.rel="noopener noreferrer";
+        a.className="vendor-btn";
+        if(state.search){
+          const idx = norm(it.name).indexOf(norm(state.search));
+          if(idx>=0){
+            const pre = it.name.slice(0, idx);
+            const mid = it.name.slice(idx, idx+state.search.length);
+            const post= it.name.slice(idx+state.search.length);
+            a.innerHTML = `${pre}<mark>${mid}</mark>${post}`;
+          } else { a.textContent = it.name; }
+        } else { a.textContent = it.name; }
+        a.title = it.url;
+        grid.appendChild(a); has = true;
+      });
+      document.getElementById("noResults").style.display = has ? "none" : "block";
+      // refresh datalist
+      const dl = document.getElementById("names"); dl.innerHTML = "";
+      mergedList().map(x=>x.name).sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'})).forEach(n=>{
+        const opt=document.createElement('option'); opt.value=n; dl.appendChild(opt);
+      });
+      // refresh category select
+      const sel = document.getElementById("newTag"); sel.innerHTML = "";
+      const delSel = document.getElementById("catDelSelect");
+      const reasSel = document.getElementById("catReassign");
+      if(delSel) delSel.innerHTML = "";
+      if(reasSel) reasSel.innerHTML = "";
+      const tagsAll = uniqueTags(mergedList());
+      tagsAll.filter(t=>t!=="Tous").forEach(t=>{
+        const op = document.createElement('option'); op.value=t; op.textContent=t; sel.appendChild(op);
+      });
+      // populate delete/reassign selectors
+      if(delSel && reasSel){
+        const tagsForDel = tagsAll.filter(t=> t!=="Tous" && t!=="Autres");
+        tagsForDel.forEach(t=>{ const op=document.createElement("option"); op.value=t; op.textContent=t; delSel.appendChild(op); });
+        tagsAll.filter(t=> t!=="Tous").forEach(t=>{ const op=document.createElement("option"); op.value=t; op.textContent=t; reasSel.appendChild(op); });
+      }
+      if(sel.options.length===0){
+        const op = document.createElement('option'); op.value="Autres"; op.textContent="Autres"; sel.appendChild(op);
+      }
+    }
+
+    function applyFilters(search=""){
+      let list = mergedList();
+      if(state.tag && state.tag !== "Tous"){
+        list = list.filter(x => (x.tag || "Autres") === state.tag);
+      }
+      if(search){
+        const k = norm(search);
+        list = list.filter(x=> norm(x.name).includes(k));
+      }
+      return list;
+    }
+
+    function refresh(search=""){ state.search = search;
+      const list = applyFilters(search);
+      renderGrid(list);
+      renderCats(uniqueTags(mergedList()));
+    }
+
+    function upsert(name,url,tag="Autres"){
+      const list = loadCustom();
+      const key = norm(name);
+      const entry = {name: name.trim(), url: normalizeUrl(url), tag};
+      const i = list.findIndex(x=> norm(x.name)===key);
+      if(i>=0) list[i]=entry; else list.push(entry);
+      saveCustom(list);
+      const hidden = loadHidden().filter(x=> x !== key); // unhide if previously hidden
+      saveHidden(hidden);
+    }
+
+    function deleteByName(name){
+      const key = norm(name);
+      const all = mergedList().map(x=>x.name);
+      let target = all.find(n=> norm(n)===key);
+      if(!target){
+        const cand = all.filter(n=> norm(n).includes(key));
+        if(cand.length===1) target=cand[0];
+        else if(cand.length>1){ toast("Plusieurs résultats : " + cand.join(", ") + ". Tapez le nom exact."); return false; }
+        else { toast("Aucune marketplace trouvée pour : " + name); return false; }
+      }
+      const tKey = norm(target);
+      const custom = loadCustom().filter(x=> norm(x.name)!==tKey);
+      saveCustom(custom);
+      const hidden = new Set(loadHidden().map(norm)); hidden.add(tKey);
+      saveHidden([...hidden]);
+      return true;
+    }
+
+    function changeCategory(name, newTag){
+      const key = norm(name);
+      const all = mergedList();
+      const exact = all.find(x => norm(x.name) === key);
+      const approx = all.filter(x => norm(x.name).includes(key));
+      const found = exact || (approx.length === 1 ? approx[0] : null);
+      if(!found){ toast("Nom introuvable ou ambigu pour reclasser."); return false; }
+      // Upsert an override with same URL, new tag
+      upsert(found.name, found.url, newTag);
+      return true;
+    }
+
+    // State
+    const state = { tag: "Tous", managerOpen: false, search: "" };
+
+    // Events
+    document.getElementById("toggleManager").addEventListener("click", ()=>{
+      state.managerOpen = !state.managerOpen;
+      document.getElementById("manager").style.display = state.managerOpen ? "block" : "none";
+    });
+    document.getElementById("save").addEventListener("click", ()=>{
+      const name = document.getElementById("name").value.trim();
+      const url  = document.getElementById("url").value.trim();
+      if(!name){ toast("Veuillez saisir un nom"); return; }
+      if(!url){ toast("Veuillez saisir une URL"); return; }
+      upsert(name,url,"Autres");
+      document.getElementById("name").value=""; document.getElementById("url").value="";
+      refresh(document.getElementById("searchMain").value);
+      toast("Marketplace enregistrée.");
+    });
+    document.getElementById("del").addEventListener("click", ()=>{
+      const name = document.getElementById("name").value.trim();
+      if(!name){ toast("Entrez le nom à supprimer"); return; }
+      if(deleteByName(name)){
+        document.getElementById("name").value=""; document.getElementById("url").value="";
+        refresh(document.getElementById("searchMain").value);
+        toast("Suppression effectuée.");
+      }
+    });
+    document.getElementById("searchMain").addEventListener("input", debounce((e)=> refresh(e.target.value), 200));
+    document.getElementById("applyTag").addEventListener("click", ()=>{
+      const name = document.getElementById("nameCat").value.trim();
+      const newTag = document.getElementById("newTag").value;
+      if(!name){ toast("Entrez un nom à reclasser"); return; }
+      if(!newTag){ toast("Choisissez une catégorie"); return; }
+      if(changeCategory(name, newTag)){
+        document.getElementById("nameCat").value = "";
+        refresh(document.getElementById("searchMain").value);
+        toast("Catégorie mise à jour.");
+      }
+    });
+
+
+    // --- Category add/delete ---
+    function addCategory(name){
+      const n = (name||"").trim();
+      if(!n){ toast("Entrez un nom de catégorie"); return; }
+      const cats = loadCats();
+      if(cats.map(norm).includes(norm(n))){ toast("Catégorie existe déjà"); return; }
+      cats.push(n);
+      saveCats(cats);
+      refresh(document.getElementById('searchMain').value);
+      toast("Catégorie ajoutée.");
+    }
+    function deleteCategory(cat, reassignTo="Autres"){
+      const c = (cat||"").trim();
+      if(!c){ toast("Choisissez une catégorie"); return; }
+      if(c==="Tous"){ toast("Impossible de supprimer 'Tous'"); return; }
+      const cats = loadCats().filter(x=> norm(x)!==norm(c));
+      saveCats(cats);
+      mergedList().filter(x=> (x.tag||"Autres")===c).forEach(it=> upsert(it.name, it.url, reassignTo||"Autres"));
+      const legacy = loadCustom().filter(x=> x.name && x.name.startsWith("__dummy_") && (x.tag===c));
+      if(legacy.length){
+        const rest = loadCustom().filter(x=> !(x.name && x.name.startsWith("__dummy_") && (x.tag===c)));
+        saveCustom(rest);
+      }
+      if(state.tag===c) state.tag="Tous";
+      refresh(document.getElementById('searchMain').value);
+      toast("Catégorie supprimée.");
+    }
+
+    const _catAddBtn = document.getElementById('catAddBtn');
+    if(_catAddBtn){ _catAddBtn.addEventListener('click', ()=> addCategory(document.getElementById('catNameNew').value)); }
+    const _catDelBtn = document.getElementById('catDelBtn');
+    if(_catDelBtn){
+      _catDelBtn.addEventListener('click', ()=>{
+        const cat = document.getElementById('catDelSelect').value;
+        const reas= document.getElementById('catReassign').value || "Autres";
+        if(!cat){ toast("Choisissez une catégorie"); return; }
+        if(cat===reas){ toast("Reclassement identique, choisissez une autre catégorie"); return; }
+        deleteCategory(cat, reas);
+      });
+    }
+
+
+    if ('serviceWorker' in navigator) {
+      const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+      if(isHttps){
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(()=>{});
+        });
+      }
+    }
+
+    // init
+    refresh();
+  </script>
+
+  <div id="toast" style="position:fixed;right:16px;bottom:16px;display:none;z-index:9999"></div>
+</body>
+</html>
